@@ -9,3 +9,8 @@ Open: https://balenhawar.github.io/Kurdish-Textile-Museum/
 - Data is saved on each device. Use Settings → Backup to download or automatically save a backup file, and restore it on another device.
 
 Never upload backup files here: this repository is public.
+
+## Source
+
+`source/` holds what the site is built from: `online-index.html` (the main page), `build_offline.py` (makes the standalone site), the embedded fonts, the logo generator, and the local-server scripts.
+Rebuild the website with: `cd source && SITE=1 OUT=../index.html python3 build_offline.py`
