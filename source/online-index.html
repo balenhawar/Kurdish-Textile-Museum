@@ -791,12 +791,13 @@ function gate(){const g=$('gate');
  else g.hidden=true}
 let lastUserName='';try{lastUserName=localStorage.getItem('ktm-lastuser')||''}catch(e){}
 const FK='ktm-fail';
+const nd=x=>String(x).replace(/[\u0660-\u0669\u06F0-\u06F9]/g,c=>String((c.charCodeAt(0)&15)%10));
 $('showPw').onclick=()=>{const i=$('gpinIn');i.type=i.type==='password'?'text':'password'};
-$('gpin').onsubmit=e=>{e.preventDefault();const un=$('gUser').value.trim().toLowerCase(),pw=$('gpinIn').value;
+$('gpin').onsubmit=e=>{e.preventDefault();const un=nd($('gUser').value.trim().toLowerCase()),pw=$('gpinIn').value;
  let F={};try{F=JSON.parse(localStorage.getItem(FK)||'{}')}catch(er){}const f=F[un]||{n:0,until:0},now=Date.now();
  if(f.until>now){$('gerr').textContent=t('wait_s').replace('{n}',Math.ceil((f.until-now)/1000));return}
  const u=(SEC.users||[]).find(x=>x.username===un&&!x.off);
- if(u&&pinHash(pw,u.salt)===u.hash){curUser=u;locked=false;lastAct=Date.now();lastUserName=un;try{localStorage.setItem('ktm-lastuser',un);delete F[un];localStorage.setItem(FK,JSON.stringify(F))}catch(er){}
+ if(u&&(pinHash(nd(pw),u.salt)===u.hash||pinHash(pw,u.salt)===u.hash)){curUser=u;locked=false;lastAct=Date.now();lastUserName=un;try{localStorage.setItem('ktm-lastuser',un);delete F[un];localStorage.setItem(FK,JSON.stringify(F))}catch(er){}
   $('gpinIn').value='';$('gpinIn').type='password';setRole(role);gate();route();render();
   if(isMgr()&&mode==='db'||mode==='local')saveSec({...SEC,users:(SEC.users||[]).map(x=>x.id===u.id?{...x,last:Date.now()}:x)},true);return}
  f.n++;if(f.n>=5)f.until=now+60000*Math.min(10,f.n-4);F[un]=f;try{localStorage.setItem(FK,JSON.stringify(F))}catch(er){}
@@ -820,7 +821,7 @@ function openUser(u){editU=u?u.id:null;const f=$('uf');f.reset();$('umt').textCo
  if(u){f.name.value=u.name;f.username.value=u.username;f.role.value=u.role}$('upwnote').textContent=u?t('pw_keep'):'';open('umod');setTimeout(()=>f.name.focus(),50)}
 $('addUser').onclick=()=>{if(isMgr())openUser(null)};
 $('uf').onsubmit=async e=>{e.preventDefault();if(!isMgr())return flash(t('mgr_only'));const f=$('uf'),err=m=>{$('uerr').hidden=false;$('uerr').textContent=t(m)};
- const name=f.name.value.trim(),un=f.username.value.trim().toLowerCase(),pw1=f.pw1.value,pw2=f.pw2.value,rl=f.role.value,U=SEC.users||[],old=U.find(x=>x.id===editU);
+ const name=f.name.value.trim(),un=nd(f.username.value.trim().toLowerCase()),pw1=nd(f.pw1.value),pw2=nd(f.pw2.value),rl=f.role.value,U=SEC.users||[],old=U.find(x=>x.id===editU);
  if(!name||!/^[a-z0-9._-]{2,30}$/.test(un))return err('u_bad');
  if(U.some(x=>x.username===un&&x.id!==editU))return err('u_taken');
  if((!old||pw1||pw2)&&(pw1.length<6||pw1!==pw2))return err('u_bad');
